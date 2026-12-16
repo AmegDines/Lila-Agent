@@ -117,3 +117,16 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8501
 python -m pytest -v
 ```
 All unit, integration, guardrail, RAG Precision@1, and Langfuse evaluation tests run in an isolated temporary directory (`tmp_path`) without modifying `sandbox_vault/`.
+
+---
+
+## Memory & Dependency Footprint
+
+- **Local RAM Usage (Measured)**:
+  - **Idle server (`app.main` + ChromaDB init)**: `~154 MB` RSS (`143.2 MB` after app import, `154.1 MB` after ChromaDB init).
+  - **Active CV embedding / ONNX inference**: expects `~250–350 MB` total RSS (since `torch` and `sentence-transformers` were removed in favor of ChromaDB's lightweight ONNX `DefaultEmbeddingFunction`).
+- **Required vs. Optional Packages (`requirements.txt`)**:
+  - **Core Runtime (Required)**: `fastapi`, `uvicorn[standard]`, `python-multipart`, `pydantic`, `python-dotenv`
+  - **AI & Voice**: `groq` (required for Groq LLM + Whisper STT + Orpheus TTS), `google-genai` (optional — only needed for Gemini fallback)
+  - **CV Vault & RAG**: `chromadb` (ONNX `DefaultEmbeddingFunction`), `pymupdf` (optional if you don't upload `.pdf` CVs), `python-docx` (optional if you don't upload `.docx` CVs)
+  - **Observability**: `langfuse` (optional — only needed if `LANGFUSE_PUBLIC_KEY` / `LANGFUSE_SECRET_KEY` are set)
