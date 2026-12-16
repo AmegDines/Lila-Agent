@@ -1,45 +1,5 @@
-from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock, patch
-import importlib
 import pytest
-from fastapi.testclient import TestClient
-
-
-@pytest.fixture()
-def isolated_env(tmp_path, monkeypatch):
-    """Point SANDBOX_DIR to a fresh temporary directory and reload app modules."""
-    monkeypatch.setenv("SANDBOX_DIR", str(tmp_path / "vault"))
-    monkeypatch.setenv("GROQ_API_KEY", "test-groq-key")
-    monkeypatch.setenv("GEMINI_API_KEY", "test-gemini-key")
-
-    import core.config as config
-    import core.database as database
-    import core.cv_vault as cv_vault
-    import core.llm_router as llm_router
-    import core.voice_engine as voice_engine
-    import core.agents as agents
-    import main as main_mod
-
-    importlib.reload(config)
-    importlib.reload(database)
-    importlib.reload(cv_vault)
-    importlib.reload(llm_router)
-    importlib.reload(voice_engine)
-    importlib.reload(agents)
-    importlib.reload(main_mod)
-
-    database.init_db()
-    return {
-        "config": config,
-        "database": database,
-        "cv_vault": cv_vault,
-        "llm_router": llm_router,
-        "voice_engine": voice_engine,
-        "agents": agents,
-        "main": main_mod,
-        "client": TestClient(main_mod.app),
-        "vault": tmp_path / "vault",
-    }
 
 
 def test_safe_sandbox_path_blocks_traversal(isolated_env):
@@ -171,7 +131,7 @@ def test_agents_end_to_end_with_mocked_llm(isolated_env):
             )
         raise AssertionError(f"Unexpected schema {schema}")
 
-    with patch("core.agents.generate_structured", side_effect=fake_generate):
+    with patch("app.agents.orchestrator.generate_structured", side_effect=fake_generate):
         assert agents.route_user_utterance("Add SQL task").intent == "add_daily_tasks"
         agents.run_weekly_goal_agent("Master SQL 8h")
         assert len(db.get_active_weekly_goals()) == 1
@@ -222,30 +182,27 @@ def test_fastapi_endpoints(isolated_env):
     assert client.get("/").status_code == 200
     assert client.get("/interview").status_code == 200
     assert client.get("/health").json() == {"status": "ok"}
+    assert client.get("/ready").json()["status"] == "ready"
 
     status = client.get("/api/status").json()
     assert status["status"] == "ok"
     assert status["groq_configured"] is True
     assert status["gemini_configured"] is True
 
-    # Upload CV
     up = client.post("/api/cv/upload", files={"file": ("resume.txt", b"Python FastAPI SQL Docker", "text/plain")})
     assert up.status_code == 200
     assert "resume.txt" in up.json()["cvs"]
 
-    # Match CV
     match = client.post("/api/cv/match", data={"jd_text": "Python FastAPI"})
     assert match.status_code == 200
     assert match.json()["matched_cv"] == "resume.txt"
 
-    # Chat endpoint (open_interview intent)
-    with patch("main.route_user_utterance", return_value=agents.IntentClassification(intent="open_interview")), \
-         patch("main.synthesize_speech_b64", new=AsyncMock(return_value=("", ""))):
+    with patch("app.api.routes_agents.route_user_utterance", return_value=agents.IntentClassification(intent="open_interview")), \
+         patch("app.api.routes_agents.synthesize_speech_b64", new=AsyncMock(return_value=("", ""))):
         chat_res = client.post("/api/chat", json={"message": "Start mock interview"})
         assert chat_res.status_code == 200
         assert chat_res.json()["open_interview_popup"] is True
 
-    # Interview turn endpoint
     step_out = agents.InterviewStepOutput(
         evaluation_score=0,
         answer_feedback="",
@@ -253,14 +210,13 @@ def test_fastapi_endpoints(isolated_env):
         next_question="Tell me about your FastAPI project.",
         voice_summary="Tell me about your FastAPI project.",
     )
-    with patch("main.run_interview_coach_agent", return_value=("resume.txt", 95.0, step_out)), \
-         patch("main.synthesize_speech_b64", new=AsyncMock(return_value=("", ""))):
+    with patch("app.api.routes_agents.run_interview_coach_agent", return_value=("resume.txt", 95.0, step_out)), \
+         patch("app.api.routes_agents.synthesize_speech_b64", new=AsyncMock(return_value=("", ""))):
         turn_res = client.post("/api/interview/turn", json={"jd_text": "Python Backend", "level": 1})
         assert turn_res.status_code == 200
         assert turn_res.json()["selected_cv"] == "resume.txt"
         assert turn_res.json()["next_question"] == "Tell me about your FastAPI project."
 
-    # Delete CV
     del_res = client.delete("/api/cv/resume.txt")
     assert del_res.status_code == 200
     assert del_res.json()["cvs"] == []

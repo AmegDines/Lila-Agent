@@ -1,7 +1,7 @@
 import base64
 import logging
 from groq import Groq
-from core.config import GROQ_API_KEY
+from app.core.config import GROQ_API_KEY
 
 logger = logging.getLogger(__name__)
 groq_client = Groq(api_key=GROQ_API_KEY) if GROQ_API_KEY else None

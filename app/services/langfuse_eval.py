@@ -14,7 +14,6 @@ def is_langfuse_configured() -> bool:
 
 
 def get_langfuse_client():
-    """Lazily initialize and return the Langfuse client when credentials are set."""
     global _langfuse_client
     if not is_langfuse_configured():
         return None
@@ -43,7 +42,6 @@ def trace_llm_generation(
     latency_ms: float,
     metadata: Optional[Dict[str, Any]] = None,
 ) -> None:
-    """Record an LLM generation span and schema-validity score in Langfuse."""
     client = get_langfuse_client()
     if client is None:
         return
@@ -76,7 +74,6 @@ def log_eval_score(
     comment: str = "",
     metadata: Optional[Dict[str, Any]] = None,
 ) -> bool:
-    """Record an evaluation score on a Langfuse trace."""
     client = get_langfuse_client()
     if client is None:
         return False

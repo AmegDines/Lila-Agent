@@ -20,9 +20,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 RUN mkdir -p /opt/chroma_cache \
     && python -c "from chromadb.utils import embedding_functions; ef = embedding_functions.DefaultEmbeddingFunction(); ef(['warmup'])"
 
-COPY core/ ./core/
+COPY app/ ./app/
 COPY static/ ./static/
-COPY main.py .
 
 RUN useradd -m -u 1000 sandboxuser \
     && mkdir -p /app/sandbox_vault/cv_store /app/sandbox_vault/chroma_db /tmp/.cache \
@@ -32,4 +31,4 @@ USER sandboxuser
 
 EXPOSE 8501
 
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8501"]
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8501", "--proxy-headers"]

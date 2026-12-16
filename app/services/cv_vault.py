@@ -1,6 +1,5 @@
 from pathlib import Path
 from typing import List, Tuple
-import logging
 import os
 import tempfile
 
@@ -9,9 +8,7 @@ from chromadb.utils import embedding_functions
 from docx import Document
 import pymupdf
 
-from core.config import CV_STORE_DIR, CHROMA_DIR, safe_sandbox_path
-
-logger = logging.getLogger(__name__)
+from app.core.config import CV_STORE_DIR, CHROMA_DIR, safe_sandbox_path
 
 _chroma_client = None
 _cv_collection = None
@@ -51,7 +48,6 @@ def store_cv(filename: str, file_bytes: bytes) -> str:
     target_path = safe_sandbox_path(filename, CV_STORE_DIR)
     if target_path.suffix.lower() not in {".pdf", ".docx", ".txt", ".md"}:
         raise ValueError("Unsupported CV format. Upload PDF, DOCX, TXT, or MD files.")
-    # Parse before replacing a valid existing CV, and write atomically inside the vault.
     fd, temporary_name = tempfile.mkstemp(
         prefix=".upload-", suffix=target_path.suffix.lower(), dir=str(CV_STORE_DIR)
     )

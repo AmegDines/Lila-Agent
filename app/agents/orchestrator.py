@@ -1,8 +1,9 @@
 import os
 from typing import List, Literal
 from pydantic import BaseModel, Field
-from core.llm_router import generate_structured
-from core.database import (
+
+from app.agents.llm_router import generate_structured
+from app.services.database import (
     get_active_weekly_goals,
     save_weekly_goal,
     save_tasks,
@@ -10,31 +11,35 @@ from core.database import (
     get_7day_analytics,
     save_interview_turn,
 )
-from core.cv_vault import match_best_cv_for_jd, get_cv_text
-from core.guardrails import (
+from app.services.cv_vault import match_best_cv_for_jd, get_cv_text
+from app.services.guardrails import (
     clamp_float,
     clamp_int,
     enforce_reply_guardrails,
     redact_secrets,
     sanitize_voice_summary,
 )
-from core.langfuse_eval import log_eval_score
+from app.services.langfuse_eval import log_eval_score
 
 GROQ_FAST_MODEL = os.getenv("GROQ_FAST_MODEL", "openai/gpt-oss-20b")
 GROQ_REASONING_MODEL = os.getenv("GROQ_REASONING_MODEL", "openai/gpt-oss-120b")
 GROQ_INTERVIEW_MODEL = os.getenv("GROQ_INTERVIEW_MODEL", "llama-3.3-70b-versatile")
 
+
 class IntentClassification(BaseModel):
     intent: Literal["set_weekly_goal", "add_daily_tasks", "weekly_report", "open_interview", "general_chat"]
+
 
 class GoalItem(BaseModel):
     goal_text: str
     target_hours: float = 5.0
 
+
 class WeeklyGoalExtraction(BaseModel):
     goals: List[GoalItem]
     voice_summary: str = Field(description="Concise 1-sentence spoken confirmation under 35 words.")
     reply_markdown: str
+
 
 class TaskItem(BaseModel):
     title: str
@@ -42,10 +47,12 @@ class TaskItem(BaseModel):
     estimated_mins: int
     rationale: str
 
+
 class DailyPlanOutput(BaseModel):
     prioritized_tasks: List[TaskItem]
     voice_summary: str = Field(description="Concise 1-2 sentence spoken summary under 40 words.")
     reply_markdown: str
+
 
 class WeeklyReportOutput(BaseModel):
     completion_pct: float
@@ -54,9 +61,11 @@ class WeeklyReportOutput(BaseModel):
     voice_summary: str = Field(description="Concise 2-sentence spoken briefing under 45 words.")
     reply_markdown: str
 
+
 class GeneralChatOutput(BaseModel):
     voice_summary: str = Field(description="Concise spoken summary under 40 words.")
     reply_markdown: str
+
 
 class InterviewStepOutput(BaseModel):
     evaluation_score: int = Field(description="Score 0-10 for previous answer (0 if first question)")
@@ -69,6 +78,7 @@ class InterviewStepOutput(BaseModel):
         description="Brief feedback + next interview question spoken naturally (max 55 words)."
     )
 
+
 def route_user_utterance(user_text: str) -> IntentClassification:
     system = (
         "Classify the user's message into one intent:\n"
@@ -79,6 +89,7 @@ def route_user_utterance(user_text: str) -> IntentClassification:
         "- general_chat: general questions, career advice, or CV questions."
     )
     return generate_structured(system, user_text, IntentClassification, GROQ_FAST_MODEL)
+
 
 def run_weekly_goal_agent(user_text: str) -> WeeklyGoalExtraction:
     system = (
@@ -93,6 +104,7 @@ def run_weekly_goal_agent(user_text: str) -> WeeklyGoalExtraction:
         save_weekly_goal(goal_text=redact_secrets(g.goal_text), target_hours=g.target_hours)
     res.reply_markdown, res.voice_summary = enforce_reply_guardrails(res.reply_markdown, res.voice_summary)
     return res
+
 
 def run_daily_planner_agent(user_text: str) -> DailyPlanOutput:
     weekly_goals = get_active_weekly_goals()
@@ -115,6 +127,7 @@ def run_daily_planner_agent(user_text: str) -> DailyPlanOutput:
     res.reply_markdown, res.voice_summary = enforce_reply_guardrails(res.reply_markdown, res.voice_summary)
     return res
 
+
 def run_weekly_analyst_agent() -> WeeklyReportOutput:
     data = get_7day_analytics()
     goals = get_active_weekly_goals()
@@ -129,6 +142,7 @@ def run_weekly_analyst_agent() -> WeeklyReportOutput:
     res.reply_markdown, res.voice_summary = enforce_reply_guardrails(res.reply_markdown, res.voice_summary)
     return res
 
+
 def run_general_chat_agent(user_text: str) -> GeneralChatOutput:
     goals = get_active_weekly_goals()
     tasks = get_today_tasks()
@@ -141,6 +155,7 @@ def run_general_chat_agent(user_text: str) -> GeneralChatOutput:
     res = generate_structured(system, prompt, GeneralChatOutput, GROQ_FAST_MODEL)
     res.reply_markdown, res.voice_summary = enforce_reply_guardrails(res.reply_markdown, res.voice_summary)
     return res
+
 
 def run_interview_coach_agent(
     session_id: str,

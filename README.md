@@ -80,13 +80,33 @@
 
 ---
 
+## Project Structure
+
+```text
+Lila/
+├── app/
+│   ├── main.py               # FastAPI app factory, lifespan, middleware
+│   ├── core/                 # Config, sandbox path guard, logging, security headers
+│   ├── api/                  # Modular routers (pages, workspace, cv, agents)
+│   ├── agents/               # Multi-agent orchestrator & Groq/Gemini LLM router
+│   ├── services/             # Database, CV vault, voice engine, guardrails, evals, Langfuse
+│   └── schemas/              # Pydantic request models
+├── static/                   # Main workspace & 1-on-1 Interview Studio UI
+├── tests/                    # Automated unit, integration, guardrail, and eval tests
+├── .github/workflows/ci.yml  # GitHub Actions CI pipeline
+├── Dockerfile
+├── docker-compose.yml
+├── pyproject.toml
+└── requirements.txt
+```
+
 ## Local Python Run (Without Docker)
 
 Use Python 3.11+ and install dependencies:
 ```bash
 pip install -r requirements.txt
 cp .env.example .env
-python -m uvicorn main:app --host 127.0.0.1 --port 8501
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8501
 ```
 
 ---

@@ -7,13 +7,12 @@ from typing import TypeVar
 
 from pydantic import BaseModel
 
-from core.config import GEMINI_API_KEY, GROQ_API_KEY
-from core.langfuse_eval import trace_llm_generation
+from app.core.config import GEMINI_API_KEY, GROQ_API_KEY
+from app.services.langfuse_eval import trace_llm_generation
 
 logger = logging.getLogger(__name__)
 T = TypeVar("T", bound=BaseModel)
 
-# Keep provider-specific model selection configurable without changing agent features.
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
 
 
@@ -28,8 +27,6 @@ def _groq_result(system: str, prompt: str, schema: type[T], model: str) -> T:
             "type": "json_schema",
             "json_schema": {
                 "name": schema.__name__.lower(),
-                # Some response models contain optional fields with defaults; best-effort
-                # schema mode keeps those compatible while Pydantic validates the result.
                 "strict": False,
                 "schema": schema.model_json_schema(),
             },

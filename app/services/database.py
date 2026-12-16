@@ -1,17 +1,19 @@
 import sqlite3
 from datetime import datetime, timedelta, timezone
-from typing import List, Dict, Any
-from core.config import DB_PATH
+from typing import Any, Dict, List
+from app.core.config import DB_PATH
 
 
 def _utc_now() -> datetime:
     return datetime.now(timezone.utc)
+
 
 def get_conn():
     conn = sqlite3.connect(str(DB_PATH), check_same_thread=False)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA busy_timeout = 5000")
     return conn
+
 
 def init_db():
     conn = get_conn()
@@ -52,6 +54,7 @@ def init_db():
     conn.commit()
     conn.close()
 
+
 def save_weekly_goal(goal_text: str, target_hours: float = 5.0):
     conn = get_conn()
     now = _utc_now()
@@ -64,6 +67,7 @@ def save_weekly_goal(goal_text: str, target_hours: float = 5.0):
     conn.commit()
     conn.close()
 
+
 def get_active_weekly_goals() -> List[Dict[str, Any]]:
     conn = get_conn()
     today = _utc_now().date()
@@ -74,11 +78,13 @@ def get_active_weekly_goals() -> List[Dict[str, Any]]:
     conn.close()
     return [dict(r) for r in rows]
 
+
 def delete_weekly_goal(goal_id: int) -> None:
     conn = get_conn()
     conn.execute("DELETE FROM weekly_goals WHERE id = ?", (goal_id,))
     conn.commit()
     conn.close()
+
 
 def save_tasks(tasks: List[Dict[str, Any]]):
     conn = get_conn()
@@ -102,6 +108,7 @@ def save_tasks(tasks: List[Dict[str, Any]]):
     conn.commit()
     conn.close()
 
+
 def get_today_tasks() -> List[Dict[str, Any]]:
     conn = get_conn()
     today_str = _utc_now().date().isoformat()
@@ -112,6 +119,7 @@ def get_today_tasks() -> List[Dict[str, Any]]:
     conn.close()
     return [dict(r) for r in rows]
 
+
 def toggle_task_status(task_id: int, completed: bool):
     conn = get_conn()
     status = "completed" if completed else "pending"
@@ -119,11 +127,13 @@ def toggle_task_status(task_id: int, completed: bool):
     conn.commit()
     conn.close()
 
+
 def delete_task(task_id: int) -> None:
     conn = get_conn()
     conn.execute("DELETE FROM daily_tasks WHERE id = ?", (task_id,))
     conn.commit()
     conn.close()
+
 
 def save_interview_turn(
     session_id: str,
@@ -156,6 +166,7 @@ def save_interview_turn(
     )
     conn.commit()
     conn.close()
+
 
 def get_7day_analytics() -> Dict[str, Any]:
     conn = get_conn()

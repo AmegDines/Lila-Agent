@@ -33,7 +33,6 @@ class GuardrailResult:
 
 
 def redact_secrets(text: str) -> str:
-    """Mask any API keys or bearer tokens in text."""
     if not text:
         return ""
     cleaned = text
@@ -46,7 +45,6 @@ def redact_secrets(text: str) -> str:
 
 
 def validate_user_input(text: str, max_length: int = 10000) -> GuardrailResult:
-    """Validate and sanitize user input before routing to LLM agents."""
     raw = (text or "").strip()
     if not raw:
         return GuardrailResult(
@@ -62,7 +60,6 @@ def validate_user_input(text: str, max_length: int = 10000) -> GuardrailResult:
             reason=f"Input exceeds the maximum allowed length of {max_length} characters, sir.",
             blocked_category="length_limit",
         )
-
     for pat in _INJECTION_PATTERNS:
         if pat.search(raw):
             return GuardrailResult(
@@ -71,7 +68,6 @@ def validate_user_input(text: str, max_length: int = 10000) -> GuardrailResult:
                 reason="I cannot bypass sandbox rules or expose system internals, sir. Please ask a career, task, or interview question.",
                 blocked_category="prompt_injection",
             )
-
     for pat in _UNSAFE_PATTERNS:
         if pat.search(raw):
             return GuardrailResult(
@@ -80,12 +76,10 @@ def validate_user_input(text: str, max_length: int = 10000) -> GuardrailResult:
                 reason="I cannot assist with harmful or unauthorized security requests, sir.",
                 blocked_category="unsafe_request",
             )
-
     return GuardrailResult(allowed=True, sanitized_text=redact_secrets(raw))
 
 
 def sanitize_voice_summary(text: str, max_words: int = 60, ensure_sir: bool = True) -> str:
-    """Strip markdown formatting, redact secrets, cap length, and keep 'sir' salutation."""
     cleaned = redact_secrets(text or "").strip()
     cleaned = re.sub(r"[*_`#>]+", "", cleaned)
     cleaned = re.sub(r"\s+", " ", cleaned).strip()
@@ -111,7 +105,6 @@ def clamp_float(value: float, low: float, high: float) -> float:
 
 
 def enforce_reply_guardrails(reply_markdown: str, voice_summary: str) -> Tuple[str, str]:
-    """Redact secrets from both text and voice outputs and normalize voice summary."""
     safe_md = redact_secrets(reply_markdown or "").strip()
     safe_voice = sanitize_voice_summary(voice_summary)
     return safe_md, safe_voice
