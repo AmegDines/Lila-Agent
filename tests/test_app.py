@@ -210,14 +210,8 @@ def test_voice_engine_transcribe_and_tts(isolated_env):
         ve.transcribe_audio(b"", "empty.webm")
 
     mock_client.audio.transcriptions.create.side_effect = RuntimeError("Error code: 401 - Invalid API Key")
-    with patch.object(ve, "groq_client", mock_client), \
-         patch.object(ve, "_transcribe_local_whisper", return_value="local fallback ok") as local_mock:
-        assert ve.transcribe_audio(b"fake-audio", "clip.webm") == "local fallback ok"
-        local_mock.assert_called_once()
-
-    with patch.object(ve, "groq_client", mock_client), \
-         patch.object(ve, "_transcribe_local_whisper", side_effect=RuntimeError("no model")):
-        with pytest.raises(RuntimeError, match="Groq Whisper failed"):
+    with patch.object(ve, "groq_client", mock_client):
+        with pytest.raises(RuntimeError, match="Groq API key is invalid or expired"):
             ve.transcribe_audio(b"fake-audio", "clip.webm")
 
 

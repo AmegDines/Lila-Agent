@@ -6,7 +6,7 @@
 
 ## Key Features
 
-- **Voice-First Experience (Male Voice & Auto-Greeting)**: Voice mode is active by default in both the main workspace (`/`) and the 1-on-1 Interview Studio (`/interview`). Speech-to-text uses **Groq Whisper** (`whisper-large-v3-turbo`) with an automatic **local offline `faster-whisper` (`tiny.en`)** fallback; speech playback uses **Groq Orpheus TTS** with **Edge-TTS** and browser `speechSynthesis` fallbacks.
+- **Voice-First Experience (Male Voice & Auto-Greeting)**: Voice mode is active by default in both the main workspace (`/`) and the 1-on-1 Interview Studio (`/interview`). Speech-to-text uses **Groq Whisper** (`whisper-large-v3-turbo`); speech playback uses **Groq Orpheus TTS** with an automatic browser `speechSynthesis` male-voice fallback.
 - **Multi-Agent Routing**:
   - **Daily Planner Agent**: Prioritizes tasks using Goal Alignment (45%), Urgency (35%), and Skill Impact (20%).
   - **Weekly Goal Agent**: Extracts and tracks weekly learning targets.
@@ -61,7 +61,7 @@
    LANGFUSE_SECRET_KEY=
    LANGFUSE_HOST=https://cloud.langfuse.com
    ```
-   > At least one of `GROQ_API_KEY` or `GEMINI_API_KEY` is required for AI chat and interview features. Local voice transcription (`faster-whisper`) works even without a Groq key.
+   > At least one of `GROQ_API_KEY` or `GEMINI_API_KEY` is required for AI chat and interview features. `GROQ_API_KEY` enables cloud Whisper speech-to-text and Orpheus TTS.
 
 3. **Create persistent local vault directories**:
    ```bash
