@@ -2,10 +2,9 @@ FROM python:3.11-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    HF_HOME=/opt/huggingface \
-    EMBEDDING_MODEL_PATH=/opt/models/all-MiniLM-L6-v2 \
-    HF_HUB_DISABLE_TELEMETRY=1 \
-    ANONYMIZED_TELEMETRY=False
+    XDG_CACHE_HOME=/opt/chroma_cache \
+    ANONYMIZED_TELEMETRY=False \
+    CHROMA_TELEMETRY_IMPL=none
 
 WORKDIR /app
 
@@ -15,23 +14,20 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt .
-# Sentence Transformers only runs CPU inference here. Install the CPU wheel first so
-# pip doesn't add several gigabytes of unused CUDA runtime packages to the image.
-RUN pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu \
-    --extra-index-url https://pypi.org/simple torch \
-    && pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt
 
-RUN python -c "from huggingface_hub import snapshot_download; snapshot_download('sentence-transformers/all-MiniLM-L6-v2', local_dir='/opt/models/all-MiniLM-L6-v2')" \
-    && python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('/opt/models/all-MiniLM-L6-v2')"
+# Pre-cache ChromaDB's lightweight ONNX DefaultEmbeddingFunction (no PyTorch required).
+RUN mkdir -p /opt/chroma_cache \
+    && python -c "from chromadb.utils import embedding_functions; ef = embedding_functions.DefaultEmbeddingFunction(); ef(['warmup'])"
 
 COPY core/ ./core/
 COPY static/ ./static/
 COPY main.py .
 
 RUN useradd -m -u 1000 sandboxuser \
-    && mkdir -p /app/sandbox_vault/cv_store /app/sandbox_vault/chroma_db /tmp/.cache /tmp/torch \
+    && mkdir -p /app/sandbox_vault/cv_store /app/sandbox_vault/chroma_db /tmp/.cache \
     && chown -R sandboxuser:sandboxuser /app/sandbox_vault /home/sandboxuser \
-    && chmod -R a+rX /opt/huggingface /opt/models
+    && chmod -R a+rX /opt/chroma_cache
 USER sandboxuser
 
 EXPOSE 8501

@@ -18,17 +18,7 @@ _cv_collection = None
 
 
 def _build_embedding_function():
-    try:
-        return embedding_functions.SentenceTransformerEmbeddingFunction(
-            model_name=os.getenv("EMBEDDING_MODEL_PATH", "all-MiniLM-L6-v2"),
-            cache_folder=os.getenv("HF_HOME"),
-        )
-    except Exception as exc:
-        logger.warning(
-            "SentenceTransformer unavailable (%s); falling back to Chroma DefaultEmbeddingFunction.",
-            exc,
-        )
-        return embedding_functions.DefaultEmbeddingFunction()
+    return embedding_functions.DefaultEmbeddingFunction()
 
 
 def _get_collection():

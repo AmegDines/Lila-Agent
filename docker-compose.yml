@@ -31,15 +31,9 @@ services:
       LANGFUSE_HOST: ${LANGFUSE_HOST:-https://cloud.langfuse.com}
       SANDBOX_DIR: /app/sandbox_vault
       TMPDIR: /tmp
-      HF_HOME: /tmp/.cache/huggingface
-      EMBEDDING_MODEL_PATH: /opt/models/all-MiniLM-L6-v2
-      HF_HUB_OFFLINE: "1"
-      TRANSFORMERS_OFFLINE: "1"
-      HF_HUB_DISABLE_TELEMETRY: "1"
       ANONYMIZED_TELEMETRY: "False"
       CHROMA_TELEMETRY_IMPL: "none"
-      XDG_CACHE_HOME: /tmp/.cache
-      TORCH_HOME: /tmp/torch
+      XDG_CACHE_HOME: /opt/chroma_cache
       TOKENIZERS_PARALLELISM: "false"
       PYTHONDONTWRITEBYTECODE: "1"
       PYTHONUNBUFFERED: "1"
