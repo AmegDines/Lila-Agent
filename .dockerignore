@@ -1,0 +1,13 @@
+.git
+.env
+.env.*
+!.env.example
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+sandbox_vault/*
+!sandbox_vault/.gitkeep
+tests/
+*.log
