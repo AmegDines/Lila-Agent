@@ -311,7 +311,7 @@ def test_frontend_task_sync_dedupe_and_voice_vad_static_contract():
     assert "getByteTimeDomainData" in voice_js
     assert "VAD_RMS_THRESHOLD" in voice_js
     assert "VAD_INTERVAL_MS = 100" in voice_js
-    assert "NO_SPEECH_MS = 5000" in voice_js
+    assert "NO_SPEECH_MS = 4000" in voice_js
     assert "_discardCapture" in voice_js
     assert "no_speech" in voice_js
     assert "transcribeAudio" in voice_js

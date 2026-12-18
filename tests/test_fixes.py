@@ -417,7 +417,7 @@ def test_voice_frontend_auto_stop_contract():
 
     assert "rec.continuous = false" in voice_js
     assert "rec.interimResults = true" in voice_js
-    assert "SILENCE_MS = 1700" in voice_js
+    assert "SILENCE_MS = 4000" in voice_js
     assert ".stop()" in voice_js
     assert "autoActivateMic" not in voice_js + interview_js + chat_js + index_html
     assert "window.open" not in interview_js + chat_js + index_html
