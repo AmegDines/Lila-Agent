@@ -1,5 +1,35 @@
+import io
+import math
+import struct
+import wave
 from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
+
+
+def _make_wav(duration_s=0.4, freq=440.0, amplitude=0.2, sample_rate=16000):
+    """Create a small mono 16-bit PCM WAV clip for STT tests."""
+    frames = bytearray()
+    count = int(sample_rate * duration_s)
+    for i in range(count):
+        sample = int(amplitude * 32767 * math.sin(2 * math.pi * freq * i / sample_rate))
+        frames.extend(struct.pack("<h", sample))
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as wav:
+        wav.setnchannels(1)
+        wav.setsampwidth(2)
+        wav.setframerate(sample_rate)
+        wav.writeframes(bytes(frames))
+    return buf.getvalue()
+
+
+def _silent_wav(duration_s=1.0, sample_rate=16000):
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as wav:
+        wav.setnchannels(1)
+        wav.setsampwidth(2)
+        wav.setframerate(sample_rate)
+        wav.writeframes(b"\x00\x00" * int(sample_rate * duration_s))
+    return buf.getvalue()
 
 
 def test_safe_sandbox_path_blocks_traversal(isolated_env):
@@ -27,9 +57,15 @@ def test_database_crud_and_analytics(isolated_env):
     assert len(tasks) == 2
     assert tasks[0]["status"] == "pending"
 
-    db.toggle_task_status(tasks[0]["id"], True)
+    archived = db.toggle_task_status(tasks[0]["id"], True)
+    assert archived is not None
+    assert archived["title"] == "Study SQL joins"
     tasks_after = db.get_today_tasks()
-    assert tasks_after[0]["status"] == "completed"
+    assert len(tasks_after) == 1
+    assert all(t["status"] == "pending" for t in tasks_after)
+    archived_rows = db.get_completed_tasks()
+    assert len(archived_rows) == 1
+    assert archived_rows[0]["title"] == "Study SQL joins"
 
     db.save_interview_turn(
         session_id="sess1",
@@ -46,8 +82,8 @@ def test_database_crud_and_analytics(isolated_env):
     assert len(analytics["tasks"]) == 2
     assert len(analytics["interviews"]) == 1
 
-    db.delete_task(tasks[0]["id"])
-    assert len(db.get_today_tasks()) == 1
+    db.delete_task(tasks_after[0]["id"])
+    assert len(db.get_today_tasks()) == 0
     db.delete_weekly_goal(goals[0]["id"])
     assert len(db.get_active_weekly_goals()) == 0
 
@@ -83,6 +119,57 @@ def test_llm_router_fallback(isolated_env):
         res = router.generate_structured("sys", "prompt", agents.IntentClassification, "openai/gpt-oss-20b")
         assert res.intent == "add_daily_tasks"
         assert gem.called
+
+
+def test_llm_router_retries_gemini_transient_error_with_fallback_model(isolated_env, monkeypatch):
+    router = isolated_env["llm_router"]
+    agents = isolated_env["agents"]
+    config = isolated_env["config"]
+    config.GROQ_API_KEY = ""
+    config.GEMINI_API_KEY = "test-gemini-key"
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-custom")
+
+    expected = agents.IntentClassification(intent="add_daily_tasks")
+    with patch.object(
+        router,
+        "_genai_api_error_status",
+        return_value=503,
+    ), patch.object(
+        router,
+        "_gemini_result",
+        side_effect=[RuntimeError("503 UNAVAILABLE"), expected],
+    ) as gemini:
+        result = router.generate_structured(
+            "sys", "prompt", agents.IntentClassification, "openai/gpt-oss-20b"
+        )
+
+    assert result == expected
+    assert gemini.call_count == 2
+    assert gemini.call_args_list[1].kwargs["model"] == "gemini-2.5-flash"
+
+
+def test_llm_router_hides_provider_details_when_all_providers_fail(isolated_env, monkeypatch):
+    router = isolated_env["llm_router"]
+    agents = isolated_env["agents"]
+    config = isolated_env["config"]
+    config.GROQ_API_KEY = ""
+    config.GEMINI_API_KEY = "test-gemini-key"
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-custom")
+
+    with patch.object(router, "_genai_api_error_status", return_value=503), patch.object(
+        router,
+        "_gemini_result",
+        side_effect=RuntimeError("503 UNAVAILABLE raw provider detail"),
+    ):
+        with pytest.raises(
+            router.AIProviderUnavailable,
+            match="AI provider is temporarily busy",
+        ) as error:
+            router.generate_structured(
+                "sys", "prompt", agents.IntentClassification, "openai/gpt-oss-20b"
+            )
+
+    assert "raw provider detail" not in str(error.value)
 
 
 def test_agents_end_to_end_with_mocked_llm(isolated_env):
@@ -159,20 +246,30 @@ def test_agents_end_to_end_with_mocked_llm(isolated_env):
 
 def test_voice_engine_transcribe_and_tts(isolated_env):
     ve = isolated_env["voice_engine"]
+    tone = _make_wav()
     mock_client = MagicMock()
     mock_client.audio.transcriptions.create.return_value = "  hello world  "
     with patch.object(ve, "groq_client", mock_client):
-        text = ve.transcribe_audio(b"fake-audio", "clip.webm")
+        text = ve.transcribe_audio(tone, "clip.webm")
         assert text == "hello world"
         mock_client.audio.transcriptions.create.assert_called_once()
 
     with pytest.raises(ValueError):
         ve.transcribe_audio(b"", "empty.webm")
 
+    # Silent / too-short audio is rejected before calling Whisper.
+    silent_client = MagicMock()
+    with patch.object(ve, "groq_client", silent_client):
+        with pytest.raises(ValueError):
+            ve.transcribe_audio(_silent_wav(), "silent.wav")
+        with pytest.raises(ValueError):
+            ve.transcribe_audio(b"fake-audio", "clip.webm")
+        silent_client.audio.transcriptions.create.assert_not_called()
+
     mock_client.audio.transcriptions.create.side_effect = RuntimeError("Error code: 401 - Invalid API Key")
     with patch.object(ve, "groq_client", mock_client):
         with pytest.raises(RuntimeError, match="Groq API key is invalid or expired"):
-            ve.transcribe_audio(b"fake-audio", "clip.webm")
+            ve.transcribe_audio(tone, "clip.webm")
 
 
 def test_fastapi_endpoints(isolated_env):
@@ -197,11 +294,20 @@ def test_fastapi_endpoints(isolated_env):
     assert match.status_code == 200
     assert match.json()["matched_cv"] == "resume.txt"
 
-    with patch("app.api.routes_agents.route_user_utterance", return_value=agents.IntentClassification(intent="open_interview")), \
-         patch("app.api.routes_agents.synthesize_speech_b64", new=AsyncMock(return_value=("", ""))):
-        chat_res = client.post("/api/chat", json={"message": "Start mock interview"})
-        assert chat_res.status_code == 200
-        assert chat_res.json()["open_interview_popup"] is True
+    fake_chat = agents.GeneralChatOutput(voice_summary="Happy to help, sir.", reply_markdown="Let us prepare, sir.")
+    with patch("app.api.chat.route_user_utterance", return_value=agents.IntentClassification(intent="open_interview")), \
+         patch("app.api.chat.run_general_chat_agent", return_value=fake_chat), \
+         patch("app.api.chat.synthesize_speech_b64", new=AsyncMock(return_value=("", ""))):
+        # LLM keyword guessing must never auto-navigate to the Interview view.
+        guess_res = client.post("/api/chat", json={"message": "I have a mock interview coming up"})
+        assert guess_res.status_code == 200
+        assert guess_res.json()["open_interview_popup"] is False
+        assert guess_res.json()["navigate_to"] is None
+
+        explicit_res = client.post("/api/chat", json={"message": "open interview section"})
+        assert explicit_res.status_code == 200
+        assert explicit_res.json()["navigate_to"] == "interview"
+        assert explicit_res.json()["open_interview_popup"] is False
 
     step_out = agents.InterviewStepOutput(
         evaluation_score=0,
@@ -210,8 +316,8 @@ def test_fastapi_endpoints(isolated_env):
         next_question="Tell me about your FastAPI project.",
         voice_summary="Tell me about your FastAPI project.",
     )
-    with patch("app.api.routes_agents.run_interview_coach_agent", return_value=("resume.txt", 95.0, step_out)), \
-         patch("app.api.routes_agents.synthesize_speech_b64", new=AsyncMock(return_value=("", ""))):
+    with patch("app.api.interview.run_interview_coach_agent", return_value=("resume.txt", 95.0, step_out)), \
+         patch("app.api.interview.synthesize_speech_b64", new=AsyncMock(return_value=("", ""))):
         turn_res = client.post("/api/interview/turn", json={"jd_text": "Python Backend", "level": 1})
         assert turn_res.status_code == 200
         assert turn_res.json()["selected_cv"] == "resume.txt"

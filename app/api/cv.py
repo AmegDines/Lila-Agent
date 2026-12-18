@@ -1,3 +1,7 @@
+"""CV vault endpoints."""
+
+from __future__ import annotations
+
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 
 from app.services.cv_vault import delete_cv, list_stored_cvs, match_best_cv_for_jd, store_cv
@@ -14,8 +18,8 @@ async def api_upload_cv(file: UploadFile = File(...)):
         content = await file.read()
         store_cv(file.filename, content)
         return {"ok": True, "filename": file.filename, "cvs": list_stored_cvs()}
-    except Exception as e:
-        raise HTTPException(status_code=400, detail=redact_secrets(str(e)))
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=redact_secrets(str(exc)))
 
 
 @router.post("/match")
@@ -29,9 +33,9 @@ async def api_delete_cv(filename: str):
     try:
         delete_cv(filename)
         return {"ok": True, "cvs": list_stored_cvs()}
-    except FileNotFoundError as e:
-        raise HTTPException(status_code=404, detail=redact_secrets(str(e)))
-    except PermissionError as e:
-        raise HTTPException(status_code=403, detail=redact_secrets(str(e)))
-    except Exception as e:
-        raise HTTPException(status_code=400, detail=redact_secrets(str(e)))
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=redact_secrets(str(exc)))
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=redact_secrets(str(exc)))
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=redact_secrets(str(exc)))

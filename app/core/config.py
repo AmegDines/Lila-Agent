@@ -2,7 +2,7 @@ import os
 from pathlib import Path
 from dotenv import load_dotenv
 
-load_dotenv()
+load_dotenv(override=True)
 
 APP_ROOT = Path(__file__).resolve().parent.parent.parent
 _sandbox_setting = Path(os.getenv("SANDBOX_DIR", "sandbox_vault"))

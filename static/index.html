@@ -4,783 +4,26 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Lila — Career &amp; Productivity Workspace</title>
-  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-  <style>
-    :root {
-      --bg-app: #f8fafc;
-      --bg-surface: #ffffff;
-      --bg-sidebar: #f1f5f9;
-      --bg-subtle: #f8fafc;
-      --bg-hover: #eef2f6;
-      --text-primary: #0f172a;
-      --text-secondary: #475569;
-      --text-muted: #64748b;
-      --border: #e2e8f0;
-      --border-strong: #cbd5e1;
-      --accent: #4f46e5;
-      --accent-hover: #4338ca;
-      --accent-soft: #eef2ff;
-      --teal: #0d9488;
-      --teal-soft: #f0fdfa;
-      --teal-border: #99f6e4;
-      --danger: #dc2626;
-      --danger-soft: #fef2f2;
-      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
-      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
-      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
-      --radius-sm: 8px;
-      --radius-md: 12px;
-      --radius-lg: 16px;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg-app);
-      color: var(--text-primary);
-      display: flex;
-      height: 100vh;
-      overflow: hidden;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    /* Sidebar */
-    .sidebar {
-      width: 304px;
-      flex: 0 0 304px;
-      background: var(--bg-sidebar);
-      border-right: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      padding: 20px 16px;
-      gap: 16px;
-      overflow-y: auto;
-      z-index: 30;
-      transition: transform 0.2s ease;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 2px 4px;
-    }
-
-    .brand-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .brand-mark {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #0d9488 0%, #4f46e5 100%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #fff;
-      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
-      flex-shrink: 0;
-    }
-
-    .brand-title {
-      font-size: 15px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      color: var(--text-primary);
-      line-height: 1.2;
-    }
-
-    .brand-sub {
-      font-size: 11px;
-      color: var(--text-muted);
-      font-weight: 500;
-    }
-
-    .studio-btn {
-      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-      color: #ffffff;
-      border: 1px solid #334155;
-      padding: 12px 14px;
-      border-radius: var(--radius-md);
-      font-weight: 600;
-      font-size: 13.5px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      box-shadow: var(--shadow-sm);
-      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
-    }
-
-    .studio-btn:hover {
-      transform: translateY(-1px);
-      border-color: #14b8a6;
-      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
-    }
-
-    .studio-btn-left {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-    }
-
-    .live-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #2dd4bf;
-      box-shadow: 0 0 8px rgba(45, 212, 191, 0.8);
-    }
-
-    .side-card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 14px;
-      box-shadow: var(--shadow-xs);
-    }
-
-    .side-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 10px;
-    }
-
-    .side-title {
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--text-muted);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .count-badge {
-      background: var(--bg-sidebar);
-      color: var(--text-secondary);
-      font-size: 10.5px;
-      font-weight: 700;
-      padding: 1px 6px;
-      border-radius: 999px;
-    }
-
-    .upload-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      cursor: pointer;
-      color: var(--accent);
-      font-size: 12px;
-      font-weight: 600;
-      padding: 3px 8px;
-      border-radius: 6px;
-      transition: background 0.15s ease;
-    }
-
-    .upload-label:hover {
-      background: var(--accent-soft);
-    }
-
-    .empty-note {
-      font-size: 12.5px;
-      color: var(--text-muted);
-      line-height: 1.4;
-    }
-
-    .task-item {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 13px;
-      padding: 7px 0;
-      border-bottom: 1px solid #f1f5f9;
-    }
-
-    .task-item:last-child { border-bottom: none; padding-bottom: 0; }
-
-    .task-main {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-      flex: 1;
-      min-width: 0;
-    }
-
-    .task-main input[type="checkbox"] {
-      margin-top: 3px;
-      accent-color: var(--accent);
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .task-text {
-      line-height: 1.4;
-      color: var(--text-primary);
-      word-break: break-word;
-    }
-
-    .task-item.done .task-text {
-      text-decoration: line-through;
-      color: var(--text-muted);
-    }
-
-    .task-meta {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      margin-top: 3px;
-    }
-
-    .prio-pill {
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-weight: 700;
-      font-size: 10.5px;
-      padding: 1px 6px;
-      border-radius: 5px;
-    }
-
-    .mins-pill {
-      font-size: 10.5px;
-      color: var(--text-muted);
-      font-weight: 500;
-    }
-
-    .del-btn {
-      opacity: 0;
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      cursor: pointer;
-      padding: 3px;
-      border-radius: 5px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: opacity 0.15s ease, color 0.15s ease, background 0.15s ease;
-      flex-shrink: 0;
-    }
-
-    .task-item:hover .del-btn,
-    .goal-pill:hover .del-btn,
-    .cv-chip:hover .del-btn {
-      opacity: 1;
-    }
-
-    .del-btn:hover {
-      color: var(--danger);
-      background: var(--danger-soft);
-    }
-
-    .goal-pill {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 12.5px;
-      padding: 8px 10px;
-      background: var(--bg-subtle);
-      border: 1px solid var(--border);
-      border-left: 3px solid var(--teal);
-      border-radius: var(--radius-sm);
-      margin-bottom: 7px;
-    }
-
-    .goal-pill:last-child { margin-bottom: 0; }
-
-    .goal-hours {
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-top: 2px;
-      display: block;
-    }
-
-    .cv-chip {
-      font-size: 12.5px;
-      background: var(--bg-subtle);
-      border: 1px solid var(--border);
-      color: var(--text-primary);
-      padding: 7px 10px;
-      border-radius: var(--radius-sm);
-      margin-top: 6px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .cv-name {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      font-weight: 500;
-    }
-
-    /* Main Workspace */
-    .main {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      height: 100vh;
-      min-width: 0;
-      background: var(--bg-surface);
-    }
-
-    .topbar {
-      min-height: 62px;
-      padding: 12px 28px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(8px);
-      gap: 12px;
-    }
-
-    .topbar-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .mobile-menu-btn {
-      display: none;
-      border: 1px solid var(--border);
-      background: var(--bg-surface);
-      color: var(--text-primary);
-      border-radius: var(--radius-sm);
-      width: 34px;
-      height: 34px;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-
-    .topbar-title {
-      font-weight: 600;
-      font-size: 15px;
-      color: var(--text-primary);
-    }
-
-    .topbar-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 11.5px;
-      font-weight: 600;
-      color: var(--teal);
-      background: var(--teal-soft);
-      border: 1px solid var(--teal-border);
-      padding: 5px 11px;
-      border-radius: 999px;
-    }
-
-    .ghost-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-secondary);
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      padding: 6px 11px;
-      border-radius: var(--radius-sm);
-      cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease;
-    }
-
-    .ghost-btn:hover {
-      background: var(--bg-hover);
-      border-color: var(--border-strong);
-    }
-
-    /* Chat Area */
-    .chat-scroll {
-      flex: 1;
-      overflow-y: auto;
-      padding: 32px clamp(24px, 8vw, 140px);
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-
-    .welcome-hero {
-      max-width: 760px;
-      margin: auto 0;
-    }
-
-    .hero-eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 11.5px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--accent);
-      background: var(--accent-soft);
-      padding: 4px 10px;
-      border-radius: 999px;
-      margin-bottom: 14px;
-    }
-
-    .welcome-hero h1 {
-      font-size: clamp(28px, 3vw, 38px);
-      font-weight: 700;
-      letter-spacing: -0.035em;
-      line-height: 1.15;
-      color: var(--text-primary);
-      margin-bottom: 10px;
-    }
-
-    .welcome-hero p {
-      color: var(--text-secondary);
-      font-size: 15px;
-      line-height: 1.6;
-      max-width: 580px;
-      margin-bottom: 24px;
-    }
-
-    .suggestion-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-    }
-
-    .suggestion-card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      padding: 16px;
-      border-radius: var(--radius-md);
-      cursor: pointer;
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-      box-shadow: var(--shadow-xs);
-      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .suggestion-card:hover {
-      transform: translateY(-2px);
-      border-color: #a5b4fc;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .sug-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 9px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .sug-icon.teal {
-      background: var(--teal-soft);
-      color: var(--teal);
-    }
-
-    .sug-title {
-      font-size: 13.5px;
-      font-weight: 600;
-      color: var(--text-primary);
-      margin-bottom: 3px;
-    }
-
-    .sug-desc {
-      font-size: 12px;
-      color: var(--text-muted);
-      line-height: 1.45;
-    }
-
-    /* Messages */
-    .msg-row {
-      display: flex;
-      gap: 12px;
-      align-items: flex-start;
-      line-height: 1.6;
-      font-size: 14.5px;
-    }
-
-    .msg-row.user { flex-direction: row-reverse; }
-
-    .avatar {
-      width: 32px;
-      height: 32px;
-      border-radius: 10px;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 700;
-      font-size: 11px;
-    }
-
-    .avatar.ai {
-      background: linear-gradient(135deg, #0d9488 0%, #4f46e5 100%);
-      color: #ffffff;
-    }
-
-    .avatar.user {
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
-
-    .bubble-wrap {
-      max-width: 82%;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .msg-row.user .bubble-wrap {
-      align-items: flex-end;
-    }
-
-    .bubble {
-      padding: 13px 17px;
-      border-radius: 15px;
-      word-break: break-word;
-    }
-
-    .msg-row.user .bubble {
-      background: var(--accent);
-      color: #ffffff;
-      border-bottom-right-radius: 4px;
-    }
-
-    .msg-row.ai .bubble {
-      background: var(--bg-subtle);
-      border: 1px solid var(--border);
-      color: var(--text-primary);
-      border-bottom-left-radius: 4px;
-    }
-
-    .bubble p + p { margin-top: 8px; }
-    .bubble ul, .bubble ol { margin: 8px 0 8px 20px; }
-    .bubble li { margin: 3px 0; }
-    .bubble h1, .bubble h2, .bubble h3 { margin: 10px 0 6px; font-size: 15.5px; }
-    .bubble code {
-      background: #e2e8f0;
-      padding: 1px 5px;
-      border-radius: 4px;
-      font-size: 13px;
-    }
-    .bubble pre {
-      background: #0f172a;
-      color: #f8fafc;
-      padding: 12px;
-      border-radius: 8px;
-      overflow-x: auto;
-      margin: 8px 0;
-    }
-    .bubble pre code { background: transparent; padding: 0; color: inherit; }
-    .bubble table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 13px; }
-    .bubble th, .bubble td { border: 1px solid var(--border); padding: 7px 10px; text-align: left; }
-    .bubble th { background: #f1f5f9; font-weight: 600; }
-
-    .msg-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 0 4px;
-    }
-
-    .mini-action-btn {
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      font-size: 11px;
-      font-weight: 500;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 2px 6px;
-      border-radius: 5px;
-    }
-
-    .mini-action-btn:hover {
-      background: var(--bg-hover);
-      color: var(--text-primary);
-    }
-
-    /* Typing Indicator */
-    .typing-dots {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 4px 2px;
-    }
-    .typing-dots span {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--text-muted);
-      animation: bounce 1.2s infinite ease-in-out;
-    }
-    .typing-dots span:nth-child(2) { animation-delay: 0.15s; }
-    .typing-dots span:nth-child(3) { animation-delay: 0.3s; }
-    @keyframes bounce {
-      0%, 80%, 100% { transform: scale(0.7); opacity: 0.45; }
-      40% { transform: scale(1); opacity: 1; }
-    }
-
-    /* Composer */
-    .composer-wrap {
-      padding: 12px clamp(24px, 8vw, 140px) 22px;
-      background: var(--bg-surface);
-      border-top: 1px solid #f1f5f9;
-    }
-
-    .composer {
-      background: var(--bg-subtle);
-      border-radius: 16px;
-      padding: 6px 8px 6px 10px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      border: 1px solid var(--border);
-      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
-    }
-
-    .composer:focus-within {
-      background: #ffffff;
-      border-color: #a5b4fc;
-      box-shadow: 0 4px 16px rgba(79, 70, 229, 0.08);
-    }
-
-    .composer input {
-      flex: 1;
-      border: none;
-      background: transparent;
-      font-size: 14px;
-      padding: 10px 6px;
-      outline: none;
-      color: var(--text-primary);
-      min-width: 0;
-    }
-
-    .icon-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      border: none;
-      background: transparent;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--text-secondary);
-      transition: background 0.15s ease, color 0.15s ease;
-      flex-shrink: 0;
-    }
-
-    .icon-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
-
-    .icon-btn.send-btn {
-      background: var(--accent);
-      color: #ffffff;
-    }
-
-    .icon-btn.send-btn:hover { background: var(--accent-hover); }
-    .icon-btn.send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-
-    .icon-btn.recording {
-      background: var(--danger-soft);
-      color: var(--danger);
-      animation: pulse 1.2s infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.07); }
-    }
-
-    /* Toast */
-    .toast-container {
-      position: fixed;
-      bottom: 24px;
-      right: 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      z-index: 100;
-    }
-
-    .toast {
-      background: #0f172a;
-      color: #f8fafc;
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 500;
-      box-shadow: var(--shadow-md);
-      animation: fadeUp 0.2s ease;
-    }
-
-    .toast.error { background: #991b1b; }
-
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .sidebar-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.35);
-      z-index: 25;
-    }
-
-    @media (max-width: 900px) {
-      .sidebar { width: 264px; flex-basis: 264px; }
-      .chat-scroll, .composer-wrap { padding-left: 24px; padding-right: 24px; }
-    }
-
-    @media (max-width: 700px) {
-      .mobile-menu-btn { display: inline-flex; }
-      .sidebar {
-        position: fixed;
-        top: 0;
-        left: 0;
-        bottom: 0;
-        transform: translateX(-100%);
-      }
-      .sidebar.open { transform: translateX(0); }
-      .sidebar-backdrop.open { display: block; }
-      .suggestion-grid { grid-template-columns: 1fr; }
-      .bubble-wrap { max-width: 90%; }
-      .status-pill span.hide-sm { display: none; }
-    }
-  </style>
+  <link rel="stylesheet" href="/static/css/base.css" />
+  <link rel="stylesheet" href="/static/css/app.css" />
+  <link rel="stylesheet" href="/static/css/analyze.css" />
+  <link rel="stylesheet" href="/static/css/interview.css" />
+  <link rel="icon" href="data:," />
+  <script defer src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script defer src="/static/js/date_utils.js"></script>
+  <script defer src="/static/js/utils.js"></script>
+  <script defer src="/static/js/api.js"></script>
+  <script defer src="/static/js/voice.js"></script>
+  <script defer src="/static/js/charts.js"></script>
+  <script defer src="/static/js/views/tasks.js"></script>
+  <script defer src="/static/js/views/chat.js"></script>
+  <script defer src="/static/js/views/interview.js"></script>
+  <script defer src="/static/js/views/analyze.js"></script>
+  <script defer src="/static/js/idle_checkin.js"></script>
+  <script defer src="/static/js/app.js"></script>
 </head>
 <body>
-  <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar(false)"></div>
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
   <aside class="sidebar" id="sidebar">
     <div class="brand">
@@ -795,7 +38,7 @@
       </div>
     </div>
 
-    <button class="studio-btn" onclick="openInterviewPopup()">
+    <button type="button" class="studio-btn" data-nav="interview">
       <span class="studio-btn-left">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
         1-on-1 Interview Studio
@@ -805,10 +48,32 @@
 
     <div class="side-card">
       <div class="side-header">
+        <div class="side-title">Workspace</div>
+      </div>
+      <nav class="nav-tabs" aria-label="Workspace sections">
+        <button type="button" class="nav-tab active" data-nav="chat" aria-current="page">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          Chat
+        </button>
+        <button type="button" class="nav-tab" data-nav="interview">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+          Interview
+        </button>
+        <button type="button" class="nav-tab" data-nav="analyze">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          Analyze
+        </button>
+      </nav>
+    </div>
+
+    <div class="side-card">
+      <div class="side-header">
         <div class="side-title">
           Today's Tasks <span class="count-badge" id="taskCount">0</span>
         </div>
+        <button type="button" class="undo-mini-btn" id="undoBtn" hidden title="Undo last completion">Undo</button>
       </div>
+      <div id="taskDateLabel" style="font-size:11px;font-weight:600;color:var(--text-muted);margin-bottom:6px;"></div>
       <div id="taskList"><span class="empty-note">No tasks scheduled for today.</span></div>
     </div>
 
@@ -829,7 +94,7 @@
         <label class="upload-label">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           Upload
-          <input type="file" id="cvInput" accept=".pdf,.docx,.txt,.md" style="display:none;" onchange="uploadCV(event)" />
+          <input type="file" id="cvInput" accept=".pdf,.docx,.txt,.md" style="display:none;" />
         </label>
       </div>
       <div id="cvList"><span class="empty-note">Upload PDF, DOCX, TXT, or MD resumes.</span></div>
@@ -839,17 +104,20 @@
   <main class="main">
     <header class="topbar">
       <div class="topbar-left">
-        <button class="mobile-menu-btn" onclick="toggleSidebar(true)" aria-label="Open sidebar">
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open sidebar">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
         </button>
-        <div class="topbar-title">Daily Planner &amp; Career Coach</div>
+        <div class="topbar-title" id="topbarTitle">Daily Planner &amp; Career Coach</div>
       </div>
       <div class="topbar-actions">
-        <button class="ghost-btn" id="voiceModeBtn" onclick="toggleVoiceMode()" title="Toggle automatic voice mode" style="border-color: var(--teal-border); color: var(--teal); background: var(--teal-soft);">
+        <button type="button" class="ghost-btn" id="voiceModeBtn" title="Toggle voice output">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
           <span>Voice Mode: ON</span>
         </button>
-        <button class="ghost-btn" onclick="resetChat()" title="Clear conversation view">
+        <button type="button" class="ghost-btn" id="idleCheckinBtn" title="Proactive idle check-ins on (click to mute)" aria-pressed="true">
+          <span>Check-ins: ON</span>
+        </button>
+        <button type="button" class="ghost-btn" id="newChatBtn" title="Clear conversation view">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
           New Chat
         </button>
@@ -860,587 +128,222 @@
       </div>
     </header>
 
-    <section class="chat-scroll" id="chatScroll">
-      <div class="welcome-hero" id="welcomeHero">
-        <div class="hero-eyebrow">Lila Multi-Agent Workspace</div>
-        <h1 id="heroGreeting">Good evening, sir. Ready to focus?</h1>
-        <p>I am Lila. Speak or type your priorities, set weekly learning targets, manage your CV vault, or launch a live 1-on-1 voice interview.</p>
-        <div class="suggestion-grid">
-          <div class="suggestion-card" onclick="sendQuick('Add 2 hours of SQL joins practice and 90 mins of system design study today.')">
-            <div class="sug-icon">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-            </div>
-            <div>
-              <div class="sug-title">Plan Today's Tasks</div>
-              <div class="sug-desc">Auto-prioritize study &amp; project tasks by goal alignment</div>
-            </div>
-          </div>
+    <!-- ============================== CHAT VIEW ============================== -->
+    <section class="view active" id="view-chat" aria-label="Chat workspace">
+      <div class="chat-scroll" id="chatScroll">
+        <div class="welcome-hero" id="welcomeHero">
+          <div class="hero-eyebrow">Lila Multi-Agent Workspace</div>
+          <h1 id="heroGreeting">Good evening, sir. Ready to focus?</h1>
+          <p>I am Lila. Speak or type your priorities, set weekly learning targets, manage your CV vault, or open a live 1-on-1 voice interview right here in this tab.</p>
+          <div class="suggestion-grid">
+            <button type="button" class="suggestion-card" data-quick="Add 2 hours of SQL joins practice and 90 mins of system design study today.">
+              <div class="sug-icon">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              </div>
+              <div>
+                <div class="sug-title">Plan Today's Tasks</div>
+                <div class="sug-desc">Auto-prioritize study &amp; project tasks by goal alignment</div>
+              </div>
+            </button>
 
-          <div class="suggestion-card" onclick="sendQuick('Set my weekly goal to finish 12 hours of Data Science interview prep.')">
-            <div class="sug-icon teal">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
-            </div>
-            <div>
-              <div class="sug-title">Set Weekly Goal</div>
-              <div class="sug-desc">Track weekly hour targets across technical topics</div>
-            </div>
-          </div>
+            <button type="button" class="suggestion-card" data-quick="Set my weekly goal to finish 12 hours of Data Science interview prep.">
+              <div class="sug-icon teal">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+              </div>
+              <div>
+                <div class="sug-title">Set Weekly Goal</div>
+                <div class="sug-desc">Track weekly hour targets across technical topics</div>
+              </div>
+            </button>
 
-          <div class="suggestion-card" onclick="openInterviewPopup()">
-            <div class="sug-icon teal">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
-            </div>
-            <div>
-              <div class="sug-title">1-on-1 Voice Interview</div>
-              <div class="sug-desc">Open the Interview Studio with live CV matching</div>
-            </div>
-          </div>
+            <button type="button" class="suggestion-card" data-nav="interview">
+              <div class="sug-icon teal">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+              </div>
+              <div>
+                <div class="sug-title">1-on-1 Voice Interview</div>
+                <div class="sug-desc">Open the Interview Studio in-tab with live CV matching</div>
+              </div>
+            </button>
 
-          <div class="suggestion-card" onclick="sendQuick('Generate my weekly progress report and areas to improve.')">
-            <div class="sug-icon">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-            </div>
-            <div>
-              <div class="sug-title">Weekly Progress Audit</div>
-              <div class="sug-desc">Analyze 7-day completion &amp; interview performance</div>
-            </div>
+            <button type="button" class="suggestion-card" data-quick="Show my performance results.">
+              <div class="sug-icon">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+              </div>
+              <div>
+                <div class="sug-title">Performance Snapshot</div>
+                <div class="sug-desc">Ask on demand for completion &amp; interview insights</div>
+              </div>
+            </button>
           </div>
         </div>
       </div>
+
+      <div class="composer-wrap">
+        <div class="composer">
+          <button type="button" class="icon-btn" id="micBtn" title="Speak Command" aria-label="Voice input" aria-pressed="false">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+          </button>
+          <input type="text" id="chatInput" placeholder="Ask Lila or describe today's tasks, sir..." autocomplete="off" />
+          <button type="button" class="icon-btn send-btn" id="sendBtn" title="Send" aria-label="Send message">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          </button>
+        </div>
+        <div class="voice-status" id="chatVoiceStatus" role="status" aria-live="polite">Voice ready.</div>
+      </div>
     </section>
 
-    <div class="composer-wrap">
-      <div class="composer">
-        <button class="icon-btn" id="micBtn" title="Speak Command" onclick="toggleRecording()" aria-label="Voice input">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+    <!-- ============================ INTERVIEW VIEW ============================ -->
+    <section class="view view-interview" id="view-interview" aria-label="Interview Studio">
+      <div class="view-subheader">
+        <button type="button" class="back-btn" data-nav="chat">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          Back to Chat
         </button>
-        <input type="text" id="chatInput" placeholder="Ask Lila or describe today's tasks, sir..." onkeydown="if(event.key==='Enter' && !event.shiftKey) sendMessage()" />
-        <button class="icon-btn send-btn" id="sendBtn" title="Send" onclick="sendMessage()" aria-label="Send message">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        <div class="view-subheader-title">1-on-1 Interview Studio</div>
+      </div>
+
+      <div class="interview-layout">
+        <aside class="hud-panel">
+          <div class="hud-header">
+            <div class="hud-title">01 // Session Setup</div>
+          </div>
+
+          <div>
+            <label class="field-label" for="ivLevelSelect">Interview Difficulty Level</label>
+            <select id="ivLevelSelect">
+              <option value="1">Level 1 — Foundations &amp; Screening</option>
+              <option value="2">Level 2 — Applied Scenarios &amp; Debugging</option>
+              <option value="3">Level 3 — Bar-Raiser &amp; System Design</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="field-label" for="ivCvSelect">Target CV (Auto-matches JD)</label>
+            <select id="ivCvSelect">
+              <option value="">Auto-Select Best CV for JD</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="field-label" for="ivJdInput">Target Job Description (JD)</label>
+            <textarea id="ivJdInput" rows="8" placeholder="Paste the target Job Description here..."></textarea>
+          </div>
+
+          <button type="button" class="primary-btn" id="ivStartBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            Initialize 1-on-1 Session
+          </button>
+
+          <div id="ivMatchStatus" class="match-card"></div>
+        </aside>
+
+        <div class="arena">
+          <div class="arena-top">
+            <div class="state-pill" id="ivStatePill">
+              <span class="state-dot"></span>
+              <span id="ivStateLabel">PASTE A JD AND INITIALIZE SESSION</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <button type="button" class="turn-badge" id="ivVoiceModeBtn" title="Toggle voice output">Voice: ON</button>
+              <div class="turn-badge" id="ivTurnBadge">Question 0</div>
+            </div>
+          </div>
+
+          <div class="reactor-stage" id="ivReactorStage">
+            <div class="ring-outer"></div>
+            <div class="ring-inner"></div>
+            <div class="reactor-core">
+              <div class="bar"></div>
+              <div class="bar"></div>
+              <div class="bar"></div>
+              <div class="bar"></div>
+              <div class="bar"></div>
+            </div>
+          </div>
+
+          <div class="question-box" id="ivQuestionBox">
+            Paste your Job Description on the left and click <strong>Initialize 1-on-1 Session</strong>. The interviewer will automatically select your strongest matching CV and ask Question 1.
+          </div>
+
+          <div class="answer-controls">
+            <button type="button" class="mic-circle" id="ivMicBtn" title="Speak Answer" aria-label="Voice answer" aria-pressed="false">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+            </button>
+            <input type="text" id="ivAnswerInput" placeholder="Speak your answer or type here..." autocomplete="off" />
+            <button type="button" class="primary-btn" id="ivSubmitBtn">Submit Answer</button>
+          </div>
+        </div>
+
+        <aside class="hud-panel right">
+          <div class="hud-header">
+            <div class="hud-title">02 // Live Answer Critique</div>
+          </div>
+          <div class="card-box" id="ivFeedbackBox">
+            Answer evaluations and technical scoring will appear here after each turn.
+          </div>
+
+          <div class="hud-header">
+            <div class="hud-title">03 // CV Update Suggestions</div>
+            <button type="button" class="copy-all-btn" id="ivCopyDiffsBtn" style="display:none;">Copy</button>
+          </div>
+          <div class="card-box" id="ivCvDiffBox">
+            Tailored bullet-point edits to align your CV with this JD will appear automatically.
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============================= ANALYZE VIEW ============================= -->
+    <section class="view" id="view-analyze" aria-label="On-demand analysis">
+      <div class="view-subheader">
+        <div class="view-subheader-title">Analyze</div>
+        <button type="button" class="ghost-btn" id="analyzeRefreshBtn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          Refresh Analysis
         </button>
       </div>
-    </div>
+
+      <div class="analyze-scroll">
+        <div class="analyze-header">
+          <div>
+            <h2>Performance Analysis</h2>
+            <p>Computed only when you open this tab or click Refresh — directly from your local SQLite records, never automatically on chats.</p>
+          </div>
+          <span class="badge-pill teal" id="analyzeUpdated">On demand</span>
+        </div>
+
+        <section class="analyze-section" id="interviewAnalysisSection">
+          <div class="analyze-section-head">
+            <div>
+              <h3>Interview Analysis</h3>
+              <div class="analyze-section-sub">Score trends over time, average &amp; section scores, and skill / communication gaps.</div>
+            </div>
+            <span class="badge-pill">Interview data</span>
+          </div>
+          <div id="interviewAnalysisBody">
+            <div class="analysis-loading">Loading interview analysis...</div>
+          </div>
+        </section>
+
+        <section class="analyze-section" id="taskAnalysisSection">
+          <div class="analyze-section-head">
+            <div>
+              <h3>Task Analysis</h3>
+              <div class="analyze-section-sub">Completion rate graphs, daily / weekly consistency, overdue tasks, and productivity gaps.</div>
+            </div>
+            <span class="badge-pill teal">Task data</span>
+          </div>
+          <div id="taskAnalysisBody">
+            <div class="analysis-loading">Loading task analysis...</div>
+          </div>
+        </section>
+      </div>
+    </section>
   </main>
 
   <div class="toast-container" id="toastContainer"></div>
   <audio id="ttsPlayer" style="display:none;"></audio>
-
-  <script>
-    let mediaRecorder = null;
-    let audioChunks = [];
-    let isRecording = false;
-    let isSending = false;
-    let activeRecognition = null;
-    let preferBrowserSpeech = false;
-    let voiceModeActive = true;
-    let hasGreeted = false;
-
-    const welcomeTemplate = document.getElementById("welcomeHero").outerHTML;
-    const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-    }[ch]));
-
-    function showToast(message, isError = false) {
-      const container = document.getElementById("toastContainer");
-      const toast = document.createElement("div");
-      toast.className = `toast${isError ? " error" : ""}`;
-      toast.textContent = message;
-      container.appendChild(toast);
-      setTimeout(() => toast.remove(), 3500);
-    }
-
-    function toggleSidebar(open) {
-      document.getElementById("sidebar").classList.toggle("open", open);
-      document.getElementById("sidebarBackdrop").classList.toggle("open", open);
-    }
-
-    function openInterviewPopup() {
-      const w = 1180, h = 780;
-      const left = Math.max(0, (screen.width - w) / 2);
-      const top = Math.max(0, (screen.height - h) / 2);
-      window.open(
-        "/interview",
-        "LilaInterviewStudio",
-        `width=${w},height=${h},left=${left},top=${top},resizable=yes,scrollbars=yes`
-      );
-    }
-
-    function resetChat() {
-      const scroll = document.getElementById("chatScroll");
-      scroll.innerHTML = welcomeTemplate;
-    }
-
-    async function refreshState() {
-      try {
-        const [stateRes, statusRes] = await Promise.all([
-          fetch("/api/state"),
-          fetch("/api/status"),
-        ]);
-        const data = await stateRes.json();
-        renderSidebar(data.tasks, data.goals, data.cvs);
-
-        if (statusRes.ok) {
-          const st = await statusRes.json();
-          const pill = document.getElementById("sandboxPill");
-          const providers = [];
-          if (st.groq_configured) providers.push("Groq");
-          if (st.gemini_configured) providers.push("Gemini");
-          const label = providers.length ? `Sandbox · ${providers.join(" + ")}` : "Sandbox · No AI Key";
-          pill.querySelector("span").textContent = label;
-        }
-      } catch (err) {
-        showToast("Failed to sync workspace state.", true);
-      }
-    }
-
-    function renderSidebar(tasks, goals, cvs) {
-      const tDiv = document.getElementById("taskList");
-      if (tasks !== null && tasks !== undefined) {
-        document.getElementById("taskCount").textContent = tasks.length;
-        tDiv.innerHTML = tasks.length === 0
-          ? `<span class="empty-note">No tasks scheduled for today.</span>`
-          : tasks.map(t => `
-            <div class="task-item ${t.status === 'completed' ? 'done' : ''}">
-              <label class="task-main">
-                <input type="checkbox" ${t.status === 'completed' ? 'checked' : ''} onchange="toggleTask(${t.id}, this.checked)" />
-                <div>
-                  <div class="task-text">${escapeHtml(t.title)}</div>
-                  <div class="task-meta">
-                    <span class="prio-pill">P${escapeHtml(t.priority_rank)}</span>
-                    <span class="mins-pill">${escapeHtml(t.estimated_mins || 45)}m</span>
-                  </div>
-                </div>
-              </label>
-              <button class="del-btn" onclick="deleteTask(${t.id})" title="Delete task" aria-label="Delete task">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
-              </button>
-            </div>
-          `).join("");
-      }
-
-      const gDiv = document.getElementById("goalList");
-      if (goals !== null && goals !== undefined) {
-        document.getElementById("goalCount").textContent = goals.length;
-        gDiv.innerHTML = goals.length === 0
-          ? `<span class="empty-note">No weekly goals set yet.</span>`
-          : goals.map(g => `
-            <div class="goal-pill">
-              <div>
-                <strong>${escapeHtml(g.goal_text)}</strong>
-                <span class="goal-hours">Target: ${escapeHtml(g.target_hours)} hrs/wk</span>
-              </div>
-              <button class="del-btn" onclick="deleteGoal(${g.id})" title="Delete goal" aria-label="Delete goal">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
-              </button>
-            </div>
-          `).join("");
-      }
-
-      if (cvs !== null && cvs !== undefined) {
-        document.getElementById("cvCount").textContent = cvs.length;
-        const cDiv = document.getElementById("cvList");
-        cDiv.innerHTML = cvs.length
-          ? cvs.map(c => `
-            <div class="cv-chip">
-              <span class="cv-name" title="${escapeHtml(c)}">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-                ${escapeHtml(c)}
-              </span>
-              <button class="del-btn" onclick="deleteCV('${escapeHtml(c).replace(/'/g, "\\'")}')" title="Remove CV" aria-label="Remove CV">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
-              </button>
-            </div>
-          `).join("")
-          : `<span class="empty-note">Upload PDF, DOCX, TXT, or MD resumes.</span>`;
-      }
-    }
-
-    async function toggleTask(id, completed) {
-      await fetch("/api/tasks/toggle", {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({task_id: id, completed})
-      });
-      refreshState();
-    }
-
-    async function deleteTask(id) {
-      await fetch(`/api/tasks/${id}`, { method: "DELETE" });
-      refreshState();
-      showToast("Task removed.");
-    }
-
-    async function deleteGoal(id) {
-      await fetch(`/api/goals/${id}`, { method: "DELETE" });
-      refreshState();
-      showToast("Weekly goal removed.");
-    }
-
-    async function deleteCV(filename) {
-      const res = await fetch(`/api/cv/${encodeURIComponent(filename)}`, { method: "DELETE" });
-      if (res.ok) {
-        refreshState();
-        showToast(`Removed ${filename} from CV Vault.`);
-      } else {
-        showToast("Could not remove CV.", true);
-      }
-    }
-
-    async function uploadCV(e) {
-      const file = e.target.files[0];
-      e.target.value = "";
-      if (!file) return;
-      const fd = new FormData();
-      fd.append("file", file);
-      try {
-        const res = await fetch("/api/cv/upload", {method: "POST", body: fd});
-        const data = await res.json();
-        if (!res.ok || !data.ok) {
-          showToast(data.detail || "CV upload failed.", true);
-          return;
-        }
-        appendMessage("ai", `Stored **${data.filename}** securely in your local CV Vault.`);
-        showToast(`Uploaded ${data.filename}`);
-        refreshState();
-      } catch (err) {
-        showToast("CV upload failed.", true);
-      }
-    }
-
-    function sanitizeMarkdown(markdownText) {
-      const safeRaw = escapeHtml(markdownText);
-      const html = typeof marked !== "undefined" ? marked.parse(safeRaw) : safeRaw.replace(/\n/g, "<br>");
-      const parsed = new DOMParser().parseFromString(html, "text/html");
-      const allowedTags = new Set(["P", "BR", "STRONG", "EM", "DEL", "BLOCKQUOTE", "UL", "OL", "LI", "H1", "H2", "H3", "H4", "H5", "H6", "HR", "TABLE", "THEAD", "TBODY", "TR", "TH", "TD", "PRE", "CODE", "A"]);
-      parsed.body.querySelectorAll("*").forEach(el => {
-        if (!allowedTags.has(el.tagName)) {
-          el.replaceWith(parsed.createTextNode(el.textContent || ""));
-          return;
-        }
-        [...el.attributes].forEach(attr => {
-          const safeLink = el.tagName === "A" && attr.name === "href" && /^(https?:|mailto:)/i.test(attr.value);
-          if (!safeLink) el.removeAttribute(attr.name);
-        });
-      });
-      return parsed.body.innerHTML;
-    }
-
-    function getTimeGreeting() {
-      const hr = new Date().getHours();
-      if (hr < 12) return "Good morning, sir";
-      if (hr < 17) return "Good afternoon, sir";
-      return "Good evening, sir";
-    }
-
-    function getMaleVoice() {
-      if (!("speechSynthesis" in window)) return null;
-      const voices = window.speechSynthesis.getVoices() || [];
-      const enVoices = voices.filter(v => /^en/i.test(v.lang));
-      const malePattern = /(david|mark|george|daniel|guy|andrew|ryan|james|alex|richard|thomas|male)/i;
-      return enVoices.find(v => malePattern.test(v.name)) || enVoices[0] || voices[0] || null;
-    }
-
-    function toggleVoiceMode() {
-      voiceModeActive = !voiceModeActive;
-      const btn = document.getElementById("voiceModeBtn");
-      btn.querySelector("span").textContent = voiceModeActive ? "Voice Mode: ON" : "Voice Mode: OFF";
-      btn.style.borderColor = voiceModeActive ? "var(--teal-border)" : "var(--border)";
-      btn.style.color = voiceModeActive ? "var(--teal)" : "var(--text-secondary)";
-      btn.style.background = voiceModeActive ? "var(--teal-soft)" : "var(--bg-surface)";
-      if (!voiceModeActive && isRecording) {
-        toggleRecording();
-      } else if (voiceModeActive && !isRecording) {
-        autoActivateMic();
-      }
-    }
-
-    function playAudio(b64, mime, fallbackText = "") {
-      if (!voiceModeActive && !fallbackText) return;
-      if (b64 && voiceModeActive) {
-        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-        const player = document.getElementById("ttsPlayer");
-        player.src = `data:${mime};base64,${b64}`;
-        player.onended = () => {
-          if (voiceModeActive && !isRecording) autoActivateMic();
-        };
-        player.play().catch(() => {
-          if (fallbackText) speakWithBrowserTTS(fallbackText);
-        });
-        return;
-      }
-      if (fallbackText && voiceModeActive) {
-        speakWithBrowserTTS(fallbackText);
-      }
-    }
-
-    function speakWithBrowserTTS(text, onDone = null) {
-      if (!("speechSynthesis" in window) || !text) {
-        if (onDone) onDone();
-        return;
-      }
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      const male = getMaleVoice();
-      if (male) utter.voice = male;
-      utter.pitch = 0.88;
-      utter.rate = 1.0;
-      utter.onend = () => {
-        if (onDone) onDone();
-        else if (voiceModeActive && !isRecording) autoActivateMic();
-      };
-      utter.onerror = () => {
-        if (onDone) onDone();
-      };
-      window.speechSynthesis.speak(utter);
-    }
-
-    function autoActivateMic() {
-      if (!voiceModeActive || isRecording || isSending) return;
-      if (navigator.mediaDevices?.getUserMedia && typeof MediaRecorder !== "undefined") {
-        toggleRecording();
-      }
-    }
-
-    function greetSirOnOpen() {
-      const greeting = getTimeGreeting();
-      const heroEl = document.getElementById("heroGreeting");
-      if (heroEl) heroEl.textContent = `${greeting}. Ready to focus?`;
-      if (hasGreeted || !voiceModeActive) return;
-      hasGreeted = true;
-      const spoken = `${greeting}. I am Lila, your career and task assistant. Voice mode is active. How may I assist you today, sir?`;
-      speakWithBrowserTTS(spoken, () => {
-        if (voiceModeActive && !isRecording) autoActivateMic();
-      });
-    }
-
-    function appendMessage(role, markdownText, audioB64 = "", audioMime = "") {
-      const hero = document.getElementById("welcomeHero");
-      if (hero) hero.remove();
-      const scroll = document.getElementById("chatScroll");
-      const row = document.createElement("div");
-      row.className = `msg-row ${role}`;
-
-      const bodyHtml = role === "ai" ? sanitizeMarkdown(markdownText) : escapeHtml(markdownText);
-      const wrap = document.createElement("div");
-      wrap.className = "bubble-wrap";
-      wrap.innerHTML = `<div class="bubble">${bodyHtml}</div>`;
-
-      if (role === "ai") {
-        const actions = document.createElement("div");
-        actions.className = "msg-actions";
-
-        const copyBtn = document.createElement("button");
-        copyBtn.className = "mini-action-btn";
-        copyBtn.textContent = "Copy";
-        copyBtn.onclick = () => {
-          navigator.clipboard?.writeText(markdownText).then(() => showToast("Copied to clipboard."));
-        };
-        actions.appendChild(copyBtn);
-
-        if (audioB64) {
-          const playBtn = document.createElement("button");
-          playBtn.className = "mini-action-btn";
-          playBtn.textContent = "Play Audio";
-          playBtn.onclick = () => playAudio(audioB64, audioMime);
-          actions.appendChild(playBtn);
-        }
-        wrap.appendChild(actions);
-      }
-
-      const avatar = document.createElement("div");
-      avatar.className = `avatar ${role}`;
-      avatar.textContent = role === "ai" ? "AI" : "YOU";
-
-      row.appendChild(avatar);
-      row.appendChild(wrap);
-      scroll.appendChild(row);
-      scroll.scrollTop = scroll.scrollHeight;
-    }
-
-    function showTypingIndicator() {
-      const hero = document.getElementById("welcomeHero");
-      if (hero) hero.remove();
-      const scroll = document.getElementById("chatScroll");
-      const row = document.createElement("div");
-      row.className = "msg-row ai";
-      row.id = "typingRow";
-      row.innerHTML = `
-        <div class="avatar ai">AI</div>
-        <div class="bubble-wrap">
-          <div class="bubble"><div class="typing-dots"><span></span><span></span><span></span></div></div>
-        </div>`;
-      scroll.appendChild(row);
-      scroll.scrollTop = scroll.scrollHeight;
-    }
-
-    function removeTypingIndicator() {
-      const el = document.getElementById("typingRow");
-      if (el) el.remove();
-    }
-
-    function sendQuick(text) {
-      document.getElementById("chatInput").value = text;
-      sendMessage();
-    }
-
-    async function sendMessage() {
-      if (isSending) return;
-      const input = document.getElementById("chatInput");
-      const sendBtn = document.getElementById("sendBtn");
-      const text = input.value.trim();
-      if (!text) return;
-
-      input.value = "";
-      isSending = true;
-      sendBtn.disabled = true;
-      appendMessage("user", text);
-      showTypingIndicator();
-
-      try {
-        const res = await fetch("/api/chat", {
-          method: "POST",
-          headers: {"Content-Type": "application/json"},
-          body: JSON.stringify({message: text})
-        });
-        const data = await res.json();
-        removeTypingIndicator();
-
-        if (!res.ok || data.detail) {
-          appendMessage("ai", `**Error:** ${data.detail || "Unable to process request."}`);
-          return;
-        }
-        appendMessage("ai", data.reply_markdown, data.audio_b64, data.audio_mime);
-        renderSidebar(data.tasks, data.goals, null);
-
-        playAudio(data.audio_b64, data.audio_mime, data.voice_summary || "");
-        if (data.open_interview_popup) {
-          openInterviewPopup();
-        }
-      } catch (err) {
-        removeTypingIndicator();
-        appendMessage("ai", "**Network error:** Could not reach the Lila backend.");
-      } finally {
-        isSending = false;
-        sendBtn.disabled = false;
-        input.focus();
-      }
-    }
-
-    function startBrowserSpeech(btn, silent = false) {
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec) {
-        if (!silent) showToast("Browser speech recognition is not supported here.", true);
-        return false;
-      }
-      if (activeRecognition) return true;
-      const rec = new SpeechRec();
-      rec.lang = "en-US";
-      rec.interimResults = false;
-      rec.maxAlternatives = 1;
-      activeRecognition = rec;
-      isRecording = true;
-      btn.classList.add("recording");
-      if (!silent) showToast("Listening via browser speech...");
-
-      rec.onresult = event => {
-        const transcript = event.results?.[0]?.[0]?.transcript?.trim();
-        if (transcript) {
-          document.getElementById("chatInput").value = transcript;
-          sendMessage();
-        }
-      };
-      rec.onerror = event => {
-        if (!silent && event.error !== "no-speech" && event.error !== "aborted") {
-          showToast(`Voice input error: ${event.error || "unavailable"}`, true);
-        }
-      };
-      rec.onend = () => {
-        isRecording = false;
-        activeRecognition = null;
-        btn.classList.remove("recording");
-      };
-      try {
-        rec.start();
-      } catch {
-        isRecording = false;
-        activeRecognition = null;
-        btn.classList.remove("recording");
-        return false;
-      }
-      return true;
-    }
-
-    async function toggleRecording() {
-      const btn = document.getElementById("micBtn");
-      if (isRecording) {
-        if (activeRecognition) {
-          activeRecognition.stop();
-        } else if (mediaRecorder && mediaRecorder.state !== "inactive") {
-          mediaRecorder.stop();
-        }
-        isRecording = false;
-        btn.classList.remove("recording");
-        return;
-      }
-
-      if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
-        startBrowserSpeech(btn);
-        return;
-      }
-
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        const mimeTypes = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"];
-        const supported = mimeTypes.find(t => MediaRecorder.isTypeSupported(t));
-        mediaRecorder = supported ? new MediaRecorder(stream, { mimeType: supported }) : new MediaRecorder(stream);
-        audioChunks = [];
-        mediaRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) audioChunks.push(e.data); };
-        mediaRecorder.onstop = async () => {
-          stream.getTracks().forEach(t => t.stop());
-          const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" });
-          if (!blob.size) {
-            showToast("No audio recorded. Please speak for a moment.", true);
-            return;
-          }
-          const ext = (blob.type || "").includes("mp4") ? "mp4" : "webm";
-          const fd = new FormData();
-          fd.append("audio", blob, `voice.${ext}`);
-          try {
-            const tRes = await fetch("/api/transcribe", { method: "POST", body: fd });
-            const tData = await tRes.json();
-            if (tRes.ok && tData.transcript) {
-              document.getElementById("chatInput").value = tData.transcript;
-              sendMessage();
-            } else if (tRes.ok && !tData.transcript) {
-              showToast("Didn't catch any speech, sir. Please try again.", false);
-            } else {
-              showToast(tData.detail || "Transcription failed.", true);
-            }
-          } catch {
-            showToast("Transcription request failed.", true);
-          }
-        };
-        mediaRecorder.start(250);
-        isRecording = true;
-        btn.classList.add("recording");
-      } catch {
-        showToast("Microphone permission denied or unavailable.", true);
-      }
-    }
-
-    refreshState();
-    if ("speechSynthesis" in window) {
-      window.speechSynthesis.onvoiceschanged = () => {};
-    }
-    window.addEventListener("DOMContentLoaded", () => {
-      greetSirOnOpen();
-    });
-    // Ensure greeting/voice activates on first user gesture if browser autoplay blocked initial speech.
-    document.addEventListener("pointerdown", () => {
-      if (voiceModeActive && !isRecording && !isSending) {
-        if (!window.speechSynthesis?.speaking) autoActivateMic();
-      }
-    }, { once: true });
-  </script>
+  <audio id="ivAudio" style="display:none;"></audio>
 </body>
 </html>

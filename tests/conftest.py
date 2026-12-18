@@ -1,60 +1,91 @@
 import importlib
+
 import pytest
 from fastapi.testclient import TestClient
 
 
 @pytest.fixture()
 def isolated_env(tmp_path, monkeypatch):
-    """Point SANDBOX_DIR to a fresh temporary directory and reload app modules."""
-    monkeypatch.setenv("SANDBOX_DIR", str(tmp_path / "vault"))
+    """Point config/database/CV vault at a fresh temp vault and reload modules.
+
+    ``app.core.config`` calls ``load_dotenv(override=True)`` at import time, so
+    after reloading it we explicitly patch its path/key attributes. That keeps
+    every test isolated from the real ``sandbox_vault`` directory.
+    """
+    vault = (tmp_path / "vault").resolve()
+    monkeypatch.setenv("SANDBOX_DIR", str(vault))
     monkeypatch.setenv("GROQ_API_KEY", "test-groq-key")
     monkeypatch.setenv("GEMINI_API_KEY", "test-gemini-key")
 
     import app.core.config as config
-    import app.services.database as database
-    import app.services.cv_vault as cv_vault
-    import app.services.guardrails as guardrails
-    import app.services.langfuse_eval as langfuse_eval
-    import app.services.evals as evals
-    import app.services.voice_engine as voice_engine
-    import app.agents.llm_router as llm_router
-    import app.agents.orchestrator as orchestrator
-    import app.api.routes_pages as routes_pages
-    import app.api.routes_workspace as routes_workspace
-    import app.api.routes_cv as routes_cv
-    import app.api.routes_agents as routes_agents
-    import app.main as main_mod
 
-    for mod in (
-        config,
-        database,
-        cv_vault,
-        guardrails,
-        langfuse_eval,
-        evals,
-        voice_engine,
-        llm_router,
-        orchestrator,
-        routes_pages,
-        routes_workspace,
-        routes_cv,
-        routes_agents,
-        main_mod,
-    ):
-        importlib.reload(mod)
+    config.BASE_SANDBOX = vault
+    config.CV_STORE_DIR = (vault / "cv_store").resolve()
+    config.CHROMA_DIR = (vault / "chroma_db").resolve()
+    config.DB_PATH = (vault / "agent_state.db").resolve()
+    config.GROQ_API_KEY = "test-groq-key"
+    config.GEMINI_API_KEY = "test-gemini-key"
+    for directory in (config.BASE_SANDBOX, config.CV_STORE_DIR, config.CHROMA_DIR):
+        directory.mkdir(parents=True, exist_ok=True)
 
+    module_names = (
+        "app.core.logging",
+        "app.core.security",
+        "app.core.dates",
+        "app.db.connection",
+        "app.db.migrations",
+        "app.db.repository",
+        "app.db",
+        "app.services.database",
+        "app.services.cv_vault",
+        "app.services.guardrails",
+        "app.services.langfuse_eval",
+        "app.services.evals",
+        "app.services.voice_engine",
+        "app.services.llm_router",
+        "app.agents.llm_router",
+        "app.services.task_planner",
+        "app.services.analytics",
+        "app.services.interview_engine",
+        "app.agents.orchestrator",
+        "app.api.deps",
+        "app.api.health",
+        "app.api.pages",
+        "app.api.tasks",
+        "app.api.cv",
+        "app.api.evals",
+        "app.api.analyze",
+        "app.api.interview",
+        "app.api.chat",
+        "app.main",
+    )
+    modules = {}
+    for name in module_names:
+        mod = importlib.import_module(name)
+        if name != "app.main":  # main imports everything; reload it last
+            importlib.reload(mod)
+        modules[name] = mod
+    importlib.reload(modules["app.main"])
+
+    database = modules["app.services.database"]
     database.init_db()
+
     return {
         "config": config,
         "database": database,
-        "cv_vault": cv_vault,
-        "guardrails": guardrails,
-        "langfuse_eval": langfuse_eval,
-        "evals": evals,
-        "voice_engine": voice_engine,
-        "llm_router": llm_router,
-        "agents": orchestrator,
-        "main": main_mod,
-        "client": TestClient(main_mod.app),
-        "vault": tmp_path / "vault",
+        "cv_vault": modules["app.services.cv_vault"],
+        "guardrails": modules["app.services.guardrails"],
+        "langfuse_eval": modules["app.services.langfuse_eval"],
+        "evals": modules["app.services.evals"],
+        "voice_engine": modules["app.services.voice_engine"],
+        "llm_router": modules["app.services.llm_router"],
+        "agents": modules["app.agents.orchestrator"],
+        "task_planner": modules["app.services.task_planner"],
+        "analytics": modules["app.services.analytics"],
+        "interview_engine": modules["app.services.interview_engine"],
+        "db_repo": modules["app.db.repository"],
+        "dates": modules["app.core.dates"],
+        "main": modules["app.main"],
+        "client": TestClient(modules["app.main"].app),
+        "vault": vault,
     }
